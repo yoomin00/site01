@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="지금 기분과 취향에 맞는 영화를 찾아주는 CinePick 영화 추천 사이트입니다.">
+  <title>CinePick — 오늘, 어떤 영화?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101014;
+      --surface: #19191f;
+      --surface-raised: #222229;
+      --line: #34343d;
+      --text: #f5f2ed;
+      --muted: #b8b3ad;
+      --accent: #ffbd69;
+      --accent-strong: #ffd79f;
+      --accent-ink: #21170c;
+      --max-width: 1160px;
+      font-family: Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-width: 320px;
+    }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--accent-strong);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: absolute;
+      top: -5rem;
+      left: 1rem;
+      z-index: 20;
+      padding: .7rem 1rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: .5rem;
+    }
+    .skip-link:focus { top: 1rem; }
+    .wrap { width: min(var(--max-width), calc(100% - 3rem)); margin-inline: auto; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgb(16 16 20 / 94%);
+      border-bottom: 1px solid rgb(255 255 255 / 8%);
+      backdrop-filter: blur(14px);
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-size: 1.25rem; font-weight: 850; letter-spacing: -.06em; }
+    .brand-mark {
+      display: grid;
+      width: 2rem;
+      aspect-ratio: 1;
+      place-items: center;
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-radius: .6rem .6rem .6rem .2rem;
+      font-size: .9rem;
+      transform: rotate(-5deg);
+    }
+    .brand span:last-child { color: var(--accent); }
+    .site-nav { display: flex; align-items: center; gap: clamp(.7rem, 1.6vw, 1.45rem); }
+    .site-nav a { color: var(--muted); font-size: .84rem; text-decoration: none; white-space: nowrap; transition: color .2s ease; }
+    .site-nav a:hover { color: var(--accent); }
+    .menu-toggle { display: none; border: 1px solid var(--line); color: var(--text); background: var(--surface); border-radius: .6rem; padding: .55rem .75rem; cursor: pointer; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 590px;
+      display: grid;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(ellipse at 78% 45%, #4d3426 0, #282027 25%, transparent 55%), linear-gradient(115deg, #17171d 0%, #101014 60%);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: max(-5rem, calc((100vw - var(--max-width)) / 2 - 4rem));
+      top: 50%;
+      width: min(38vw, 430px);
+      aspect-ratio: 1;
+      border: 1px solid rgb(255 189 105 / 30%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 24px rgb(255 189 105 / 3%), 0 0 0 72px rgb(255 189 105 / 2%), inset 0 0 90px rgb(255 189 105 / 10%);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; padding-block: 6rem; }
+    .eyebrow { display: inline-flex; align-items: center; gap: .55rem; color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; display: inline-block; width: 1.6rem; height: 1px; background: currentColor; }
+    h1 { max-width: 720px; margin: 1.3rem 0 1rem; font-size: clamp(3rem, 7vw, 6.3rem); line-height: 1.04; letter-spacing: -.075em; }
+    h1 em { color: var(--accent); font-style: normal; }
+    .hero-copy { max-width: 580px; margin: 0; color: #d0cbc5; font-size: clamp(1rem, 2vw, 1.18rem); }
+    .hero-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      justify-content: center;
+      align-items: center;
+      gap: .55rem;
+      padding: .7rem 1.2rem;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: var(--accent-strong); }
+    .button-secondary { color: var(--text); background: transparent; border-color: #66616a; }
+    .button-secondary:hover { background: var(--surface-raised); border-color: var(--accent); }
+    .hero-note { color: var(--muted); font-size: .85rem; }
+
+    section.content-section { padding-block: clamp(4.2rem, 8vw, 7rem); border-bottom: 1px solid var(--line); }
+    .section-heading { max-width: 740px; margin-bottom: 2rem; }
+    .section-kicker { margin: 0 0 .45rem; color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.13; letter-spacing: -.055em; }
+    .section-intro { max-width: 660px; margin: .9rem 0 0; color: var(--muted); }
+    .about-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 4rem; align-items: center; }
+    .about-copy p { color: var(--muted); }
+    .about-copy strong { color: var(--text); }
+    .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+    .stat { min-height: 145px; padding: 1.2rem; border: 1px solid var(--line); border-radius: .9rem; background: linear-gradient(145deg, var(--surface), #151519); }
+    .stat b { display: block; margin-bottom: .35rem; color: var(--accent); font-size: 1.3rem; }
+    .stat span { color: var(--muted); font-size: .88rem; }
+
+    .recommendation-box { padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid #50443b; border-radius: 1rem; background: linear-gradient(135deg, #211d1d, #19191f 65%); }
+    .recommendation-box .button { margin-bottom: 1rem; }
+    .recommendation-result:empty { display: none; }
+    .recommendation-result { margin-top: .4rem; }
+    .recommendation-result .movie-card { max-width: 700px; }
+    .recommendation-result .movie-poster { min-height: 175px; }
+
+    .filter-tools { display: grid; gap: 1rem; margin-bottom: 1.7rem; }
+    .search-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .search-field { position: relative; flex: 1 1 250px; }
+    .search-field label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .search-field input { width: 100%; min-height: 48px; padding: .7rem 1rem .7rem 2.8rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--text); background: var(--surface); }
+    .search-icon { position: absolute; left: 1rem; top: 50%; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+    .result-count { color: var(--muted); font-size: .9rem; }
+    .genre-filters { display: flex; gap: .55rem; flex-wrap: wrap; }
+    .filter-button, .mood-button {
+      min-height: 40px;
+      padding: .48rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: #d8d3cd;
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .filter-button:hover, .mood-button:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-button[aria-pressed="true"], .mood-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+    .movie-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+    .movie-card { overflow: hidden; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); transition: transform .2s ease, border-color .2s ease; }
+    .movie-card:hover { transform: translateY(-4px); border-color: #71604e; }
+    .movie-poster { position: relative; min-height: 205px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 1.1rem; isolation: isolate; }
+    .movie-poster::before, .movie-poster::after { content: ""; position: absolute; z-index: -1; border: 1px solid rgb(255 255 255 / 24%); border-radius: 50%; }
+    .movie-poster::before { width: 190px; height: 190px; right: -45px; top: -48px; }
+    .movie-poster::after { width: 125px; height: 125px; right: -12px; top: -15px; }
+    .poster--drama { background: linear-gradient(135deg, #57383d, #252131 70%); }
+    .poster--animation { background: linear-gradient(135deg, #28525b, #23283e 75%); }
+    .poster--comedy { background: linear-gradient(135deg, #785139, #382738 78%); }
+    .poster--scifi { background: linear-gradient(135deg, #394574, #20202d 78%); }
+    .poster--romance { background: linear-gradient(135deg, #794653, #34243b 78%); }
+    .poster--music { background: linear-gradient(135deg, #73582d, #332d2a 78%); }
+    .poster--thriller { background: linear-gradient(135deg, #34524f, #20232d 78%); }
+    .poster--horror { background: linear-gradient(135deg, #533346, #211c27 78%); }
+    .poster--adventure { background: linear-gradient(135deg, #53613a, #262b31 78%); }
+    .poster--action { background: linear-gradient(135deg, #774832, #28212a 78%); }
+    .poster--fantasy { background: linear-gradient(135deg, #59457a, #252237 78%); }
+    .poster-meta { display: flex; justify-content: space-between; color: #fff4e7; font-size: .76rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .poster-title { max-width: 90%; margin: 1.5rem 0 0; color: white; font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.1; letter-spacing: -.055em; text-shadow: 0 2px 14px rgb(0 0 0 / 35%); }
+    .movie-info { padding: 1rem 1.05rem 1.15rem; }
+    .movie-info h3 { margin: 0 0 .35rem; font-size: 1.03rem; line-height: 1.35; }
+    .movie-meta { margin: 0; color: var(--muted); font-size: .82rem; }
+    .genre-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+    .genre-tag { padding: .18rem .55rem; border-radius: 99px; color: #f2d4a8; background: #3d332b; font-size: .72rem; }
+    .movie-reason { margin: .85rem 0 0; color: #d5d0ca; font-size: .88rem; }
+    .empty-state { grid-column: 1 / -1; padding: 2.5rem 1rem; border: 1px dashed var(--line); border-radius: .8rem; color: var(--muted); text-align: center; }
+
+    .mood-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+    .mood-button { min-height: 92px; padding: 1rem; border-radius: .85rem; text-align: left; font-weight: 750; }
+    .mood-button span { display: block; margin-bottom: .3rem; font-size: 1.35rem; }
+    .mood-result { margin-top: 1.5rem; }
+    .mood-result:empty { display: none; }
+
+    .review-layout { display: grid; grid-template-columns: minmax(250px, .75fr) 1.25fr; gap: 3rem; align-items: start; }
+    .review-form { display: grid; gap: .9rem; padding: 1.3rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); }
+    .field label { display: block; margin-bottom: .35rem; font-size: .86rem; font-weight: 750; }
+    .field input, .field textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #45444c; border-radius: .55rem; color: var(--text); background: #121216; }
+    .field textarea { min-height: 105px; resize: vertical; }
+    .field small { display: block; margin-top: .35rem; color: var(--muted); font-size: .77rem; }
+    .review-status { min-height: 1.4rem; margin: 0; color: var(--accent-strong); font-size: .84rem; }
+    .review-list { display: grid; gap: .8rem; }
+    .review-item { display: grid; grid-template-columns: 1fr auto; gap: .7rem 1rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); }
+    .review-item h3 { margin: 0; font-size: .95rem; }
+    .review-item time { color: var(--muted); font-size: .75rem; }
+    .review-item p { grid-column: 1 / -1; margin: 0; color: #ded9d3; overflow-wrap: anywhere; }
+    .delete-review { align-self: start; padding: .35rem .6rem; border: 1px solid #635253; border-radius: .45rem; color: #ffd0c7; background: #332527; cursor: pointer; }
+    .delete-review:hover { background: #4b2b2d; }
+    .review-empty { margin: 0; padding: 1.5rem; border: 1px dashed var(--line); border-radius: .8rem; color: var(--muted); text-align: center; }
+
+    .contact-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .contact-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--surface); }
+    .contact-card span { display: block; color: var(--muted); font-size: .82rem; }
+    .contact-card a, .contact-card strong { display: inline-block; margin-top: .25rem; color: var(--accent-strong); font-weight: 750; text-decoration: none; }
+    .site-footer { padding-block: 1.6rem; color: var(--muted); font-size: .82rem; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 1rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .menu-toggle { display: inline-flex; align-items: center; gap: .5rem; }
+      .site-nav { position: absolute; top: calc(100% + 1px); left: 0; right: 0; display: none; align-items: stretch; padding: .6rem 1.5rem 1rem; border-bottom: 1px solid var(--line); background: #141419; }
+      .site-nav.is-open { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .site-nav a { padding: .6rem .4rem; }
+      .about-grid { gap: 2rem; }
+      .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 2rem, var(--max-width)); }
+      .header-inner { min-height: 66px; }
+      .site-nav.is-open { grid-template-columns: repeat(2, 1fr); }
+      .hero { min-height: 530px; }
+      .hero::after { width: 70vw; right: -42vw; opacity: .7; }
+      .hero-content { padding-block: 5rem; }
+      .hero-note { flex-basis: 100%; }
+      .about-grid, .review-layout { grid-template-columns: 1fr; gap: 1.7rem; }
+      .about-stats { gap: .6rem; }
+      .stat { min-height: 125px; padding: .9rem; }
+      .movie-grid { grid-template-columns: 1fr; }
+      .movie-poster { min-height: 190px; }
+      .contact-panel { grid-template-columns: 1fr; }
+      .review-item { grid-template-columns: 1fr auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="CinePick 홈"><span class="brand-mark" aria-hidden="true">C</span><span>Cine</span><span>Pick</span></a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기">☰ <span>메뉴</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+        <a href="#about">소개</a><a href="#today">오늘의 추천</a><a href="#movies">영화 목록</a><a href="#mood">기분별 추천</a><a href="#reviews">한줄평 게시판</a><a href="#contact">문의</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-content">
+        <p class="eyebrow">오늘의 영화, 여기서</p>
+        <h1 id="hero-title">고민은 잠시,<br><em>영화는 지금.</em></h1>
+        <p class="hero-copy">뭘 볼지 모르겠는 밤, 지금의 기분에 꼭 맞는 한 편을 골라드릴게요. 좋은 영화와 만나는 일을 더 가볍게.</p>
+        <div class="hero-actions">
+          <a class="button" href="#today">오늘의 추천 보기 <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#movies">영화 둘러보기</a>
+          <span class="hero-note">포스터 대신 영화의 분위기를 담은 컬러 카드로 소개해요.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="about" aria-labelledby="about-title">
+      <div class="wrap about-grid">
+        <div class="about-copy">
+          <p class="section-kicker">About CinePick</p>
+          <h2 id="about-title">선택의 순간을<br>즐거운 기대감으로.</h2>
+          <p>CinePick은 영화 선택이 어려운 누구나 가볍게 둘러볼 수 있는 추천 공간입니다. 유명한 작품부터 오래 기억에 남을 이야기까지, 장르와 기분을 따라 새로운 영화를 발견해 보세요.</p>
+          <p><strong>정답을 고르는 대신, 오늘의 취향을 찾아보세요.</strong> 마음에 드는 작품을 발견하면 한줄평 게시판에 감상을 남길 수도 있어요.</p>
+        </div>
+        <div class="about-stats" aria-label="CinePick 이용 안내">
+          <div class="stat"><b>취향으로</b><span>장르와 제목으로 간편하게 찾아보기</span></div>
+          <div class="stat"><b>기분 따라</b><span>지금 감정에 어울리는 영화 발견하기</span></div>
+          <div class="stat"><b>한 편씩</b><span>무작위 추천으로 선택 고민 덜기</span></div>
+          <div class="stat"><b>내 기기에</b><span>한줄평은 브라우저에 안전하게 저장</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="today" aria-labelledby="today-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-kicker">Pick of the day</p>
+          <h2 id="today-title">오늘은 이 영화 어때요?</h2>
+          <p class="section-intro">버튼을 누르면 목록에서 무작위로 한 편을 골라드려요. 다시 눌러 다른 작품도 만나보세요.</p>
+        </div>
+        <div class="recommendation-box">
+          <button class="button" id="random-button" type="button" aria-label="오늘의 영화 무작위 추천 받기">오늘의 영화 뽑기 <span aria-hidden="true">✦</span></button>
+          <div class="recommendation-result" id="random-recommendation" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="movies" aria-labelledby="movies-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-kicker">Movie collection</p>
+          <h2 id="movies-title">지금 볼 수 있는 영화</h2>
+          <p class="section-intro">장르를 골라 좁혀보고, 제목 검색으로 원하는 작품을 찾아보세요.</p>
+        </div>
+        <div class="filter-tools">
+          <div class="search-row">
+            <div class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><label for="movie-search">영화 제목 검색</label><input id="movie-search" type="search" placeholder="영화 제목 검색" autocomplete="off"></div>
+            <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+          </div>
+          <div class="genre-filters" id="genre-filters" role="group" aria-label="장르 필터">
+            <button class="filter-button" type="button" data-genre="전체" aria-pressed="true">전체</button>
+            <button class="filter-button" type="button" data-genre="드라마" aria-pressed="false">드라마</button>
+            <button class="filter-button" type="button" data-genre="SF" aria-pressed="false">SF</button>
+            <button class="filter-button" type="button" data-genre="코미디" aria-pressed="false">코미디</button>
+            <button class="filter-button" type="button" data-genre="애니메이션" aria-pressed="false">애니메이션</button>
+            <button class="filter-button" type="button" data-genre="스릴러" aria-pressed="false">스릴러</button>
+            <button class="filter-button" type="button" data-genre="공포" aria-pressed="false">공포</button>
+            <button class="filter-button" type="button" data-genre="액션" aria-pressed="false">액션</button>
+            <button class="filter-button" type="button" data-genre="판타지" aria-pressed="false">판타지</button>
+            <button class="filter-button" type="button" data-genre="로맨스" aria-pressed="false">로맨스</button>
+            <button class="filter-button" type="button" data-genre="음악" aria-pressed="false">음악</button>
+            <button class="filter-button" type="button" data-genre="어드벤처" aria-pressed="false">어드벤처</button>
+          </div>
+        </div>
+        <div class="movie-grid" id="movie-grid" aria-live="polite" aria-busy="false"></div>
+      </div>
+    </section>
+
+    <section class="content-section" id="mood" aria-labelledby="mood-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-kicker">Mood match</p>
+          <h2 id="mood-title">지금 기분은 어떤가요?</h2>
+          <p class="section-intro">마음 가는 버튼을 눌러 오늘의 기분에 어울리는 영화를 추천받아 보세요.</p>
+        </div>
+        <div class="mood-grid" role="group" aria-label="기분 선택">
+          <button class="mood-button" type="button" data-mood="excited" aria-pressed="false"><span aria-hidden="true">✦</span>신나는 날</button>
+          <button class="mood-button" type="button" data-mood="cry" aria-pressed="false"><span aria-hidden="true">☾</span>울고 싶은 날</button>
+          <button class="mood-button" type="button" data-mood="thoughtful" aria-pressed="false"><span aria-hidden="true">◎</span>생각이 많은 날</button>
+          <button class="mood-button" type="button" data-mood="scary" aria-pressed="false"><span aria-hidden="true">⌁</span>무서운 게 땡기는 날</button>
+        </div>
+        <div class="mood-result" id="mood-result" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </section>
+
+    <section class="content-section" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-kicker">Your notes</p>
+          <h2 id="reviews-title">영화의 여운을 남겨주세요</h2>
+          <p class="section-intro">짧은 감상이나 추천 한마디를 남겨보세요. 작성한 한줄평은 이 브라우저의 localStorage에 저장됩니다.</p>
+        </div>
+        <div class="review-layout">
+          <form class="review-form" id="review-form">
+            <div class="field"><label for="review-name">이름</label><input id="review-name" name="name" type="text" maxlength="30" required autocomplete="name" placeholder="이름 또는 별명"></div>
+            <div class="field"><label for="review-text">한줄평</label><textarea id="review-text" name="review" maxlength="180" required placeholder="이 영화, 한마디로 어땠나요?"></textarea><small>최대 180자</small></div>
+            <button class="button" type="submit">한줄평 남기기</button>
+            <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="review-list" id="review-list" aria-label="등록된 한줄평" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="section-kicker">Say hello</p>
+          <h2 id="contact-title">문의 및 제안</h2>
+          <p class="section-intro">새로운 영화 추천이나 사이트 관련 의견이 있다면 편하게 알려주세요.</p>
+        </div>
+        <div class="contact-panel">
+          <div class="contact-card"><span>이메일</span><a href="mailto:hello@cinepick.example">hello@cinepick.example</a></div>
+          <div class="contact-card"><span>연락처 (예시)</span><strong>02-555-0123</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2025 CinePick. 좋은 영화와 함께하는 시간.</span>
+      <nav class="footer-links" aria-label="푸터 메뉴"><a href="#about">사이트 소개</a><a href="#movies">영화 목록</a><a href="#contact">문의</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    const movies = [
+      { id: "parasite", title: "Parasite", year: 2019, director: "Bong Joon-ho", genres: ["드라마", "스릴러"], palette: "drama", reason: "예측하기 어려운 전개와 날카로운 시선이 오래 남아요.", moods: ["thoughtful", "scary"] },
+      { id: "spirited-away", title: "Spirited Away", year: 2001, director: "Hayao Miyazaki", genres: ["애니메이션", "판타지", "어드벤처"], palette: "animation", reason: "낯선 세계를 탐험하는 설렘과 따뜻함을 느낄 수 있어요.", moods: ["excited", "thoughtful"] },
+      { id: "grand-budapest", title: "The Grand Budapest Hotel", year: 2014, director: "Wes Anderson", genres: ["코미디", "어드벤처"], palette: "comedy", reason: "아기자기한 미장센과 경쾌한 모험이 기분을 환기해요.", moods: ["excited"] },
+      { id: "inception", title: "Inception", year: 2010, director: "Christopher Nolan", genres: ["SF", "액션", "스릴러"], palette: "scifi", reason: "꿈과 현실을 넘나드는 퍼즐 같은 이야기에 빠져들어요.", moods: ["excited", "thoughtful"] },
+      { id: "little-women", title: "Little Women", year: 2019, director: "Greta Gerwig", genres: ["드라마", "로맨스"], palette: "romance", reason: "서로 다른 꿈을 응원하는 자매의 이야기가 다정하게 다가와요.", moods: ["cry"] },
+      { id: "whiplash", title: "Whiplash", year: 2014, director: "Damien Chazelle", genres: ["드라마", "음악"], palette: "music", reason: "숨 막히는 리듬과 몰입감으로 에너지를 끌어올려요.", moods: ["excited", "thoughtful"] },
+      { id: "truman-show", title: "The Truman Show", year: 1998, director: "Peter Weir", genres: ["드라마", "코미디", "SF"], palette: "scifi", reason: "익숙한 일상을 새롭게 바라보게 만드는 상상력이 있어요.", moods: ["thoughtful"] },
+      { id: "get-out", title: "Get Out", year: 2017, director: "Jordan Peele", genres: ["공포", "스릴러"], palette: "horror", reason: "긴장감 넘치는 전개와 사회를 향한 질문이 인상적이에요.", moods: ["scary", "thoughtful"] },
+      { id: "interstellar", title: "Interstellar", year: 2014, director: "Christopher Nolan", genres: ["SF", "어드벤처", "드라마"], palette: "scifi", reason: "광활한 우주와 마음을 울리는 감정이 함께 펼쳐져요.", moods: ["cry", "thoughtful"] },
+      { id: "la-la-land", title: "La La Land", year: 2016, director: "Damien Chazelle", genres: ["로맨스", "음악", "드라마"], palette: "romance", reason: "재즈 선율과 꿈을 향한 마음이 화사하게 어우러져요.", moods: ["cry", "excited"] },
+      { id: "shawshank", title: "The Shawshank Redemption", year: 1994, director: "Frank Darabont", genres: ["드라마"], palette: "drama", reason: "오랜 시간을 지나 전해지는 희망의 힘을 느끼고 싶을 때 좋아요.", moods: ["cry", "thoughtful"] },
+      { id: "mad-max", title: "Mad Max: Fury Road", year: 2015, director: "George Miller", genres: ["액션", "어드벤처", "SF"], palette: "action", reason: "멈추지 않는 질주와 시원한 액션으로 스트레스를 날려요.", moods: ["excited"] },
+      { id: "inside-out", title: "Inside Out", year: 2015, director: "Pete Docter, Ronnie del Carmen", genres: ["애니메이션", "코미디", "드라마"], palette: "animation", reason: "복잡한 마음을 다정하게 바라보고 싶을 때 어울려요.", moods: ["cry", "thoughtful"] },
+      { id: "fellowship", title: "The Lord of the Rings: The Fellowship of the Ring", year: 2001, director: "Peter Jackson", genres: ["판타지", "어드벤처", "액션"], palette: "fantasy", reason: "새로운 세계로 떠나는 장대한 여정을 함께할 수 있어요.", moods: ["excited"] },
+      { id: "her", title: "Her", year: 2013, director: "Spike Jonze", genres: ["SF", "로맨스", "드라마"], palette: "romance", reason: "외로움과 연결에 대해 조용히 생각해보게 하는 영화예요.", moods: ["thoughtful", "cry"] }
+    ];
+
+    const moodLabels = {
+      excited: "신나는 날", cry: "울고 싶은 날",
+      thoughtful: "생각이 많은 날", scary: "무서운 게 땡기는 날"
+    };
+    const storageKey = "cinepick-reviews-v1";
+    const movieGrid = document.getElementById("movie-grid");
+    const searchInput = document.getElementById("movie-search");
+    const resultCount = document.getElementById("result-count");
+    const randomRecommendation = document.getElementById("random-recommendation");
+    const moodResult = document.getElementById("mood-result");
+    const reviewList = document.getElementById("review-list");
+    const reviewStatus = document.getElementById("review-status");
+    let activeGenre = "전체";
+    let reviews = loadReviews();
+
+    function createMovieCard(movie) {
+      const article = document.createElement("article");
+      article.className = "movie-card";
+      const poster = document.createElement("div");
+      poster.className = `movie-poster poster--${movie.palette}`;
+      poster.setAttribute("aria-hidden", "true");
+      const posterMeta = document.createElement("div");
+      posterMeta.className = "poster-meta";
+      const year = document.createElement("span");
+      year.textContent = String(movie.year);
+      const mark = document.createElement("span");
+      mark.textContent = "CINEPICK";
+      posterMeta.append(year, mark);
+      const posterTitle = document.createElement("p");
+      posterTitle.className = "poster-title";
+      posterTitle.textContent = movie.title;
+      poster.append(posterMeta, posterTitle);
+
+      const info = document.createElement("div");
+      info.className = "movie-info";
+      const title = document.createElement("h3");
+      title.textContent = movie.title;
+      const meta = document.createElement("p");
+      meta.className = "movie-meta";
+      meta.textContent = `${movie.year} · ${movie.director}`;
+      const tags = document.createElement("div");
+      tags.className = "genre-tags";
+      movie.genres.forEach((genre) => {
+        const tag = document.createElement("span");
+        tag.className = "genre-tag";
+        tag.textContent = genre;
+        tags.append(tag);
+      });
+      const reason = document.createElement("p");
+      reason.className = "movie-reason";
+      reason.textContent = movie.reason;
+      info.append(title, meta, tags, reason);
+      article.append(poster, info);
+      return article;
+    }
+
+    function renderMovies() {
+      const query = searchInput.value.trim().toLocaleLowerCase("en");
+      const filtered = movies.filter((movie) => {
+        const matchesGenre = activeGenre === "전체" || movie.genres.includes(activeGenre);
+        const matchesTitle = movie.title.toLocaleLowerCase("en").includes(query);
+        return matchesGenre && matchesTitle;
+      });
+      movieGrid.replaceChildren();
+      resultCount.textContent = `${filtered.length}편의 영화`;
+      if (filtered.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "조건에 맞는 영화가 없어요. 다른 검색어나 장르를 선택해 주세요.";
+        movieGrid.append(empty);
+        return;
+      }
+      filtered.forEach((movie) => movieGrid.append(createMovieCard(movie)));
+    }
+
+    function renderRecommendation(container, movie, lead) {
+      container.replaceChildren();
+      const heading = document.createElement("p");
+      heading.className = "section-kicker";
+      heading.textContent = lead;
+      container.append(heading, createMovieCard(movie));
+    }
+
+    function loadReviews() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (!Array.isArray(stored)) return [];
+        return stored.filter((item) => item && typeof item.id === "string" && typeof item.name === "string" && typeof item.text === "string" && typeof item.date === "string");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReviews(nextReviews) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextReviews));
+        return true;
+      } catch {
+        reviewStatus.textContent = "브라우저 저장공간에 접근할 수 없어 변경사항을 저장하지 못했어요.";
+        return false;
+      }
+    }
+
+    function renderReviews() {
+      reviewList.replaceChildren();
+      if (reviews.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "review-empty";
+        empty.textContent = "아직 한줄평이 없어요. 첫 감상을 남겨주세요!";
+        reviewList.append(empty);
+        return;
+      }
+      [...reviews].reverse().forEach((review) => {
+        const item = document.createElement("article");
+        item.className = "review-item";
+        const heading = document.createElement("h3");
+        heading.textContent = review.name;
+        const date = document.createElement("time");
+        date.textContent = review.date;
+        const text = document.createElement("p");
+        text.textContent = review.text;
+        const remove = document.createElement("button");
+        remove.className = "delete-review";
+        remove.type = "button";
+        remove.dataset.reviewId = review.id;
+        remove.setAttribute("aria-label", `${review.name}의 한줄평 삭제`);
+        remove.textContent = "삭제";
+        item.append(heading, date, remove, text);
+        reviewList.append(item);
+      });
+    }
+
+    document.getElementById("genre-filters").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-genre]");
+      if (!button) return;
+      activeGenre = button.dataset.genre;
+      document.querySelectorAll(".filter-button").forEach((filter) => {
+        filter.setAttribute("aria-pressed", String(filter === button));
+      });
+      renderMovies();
+    });
+
+    searchInput.addEventListener("input", renderMovies);
+    document.getElementById("random-button").addEventListener("click", () => {
+      const movie = movies[Math.floor(Math.random() * movies.length)];
+      renderRecommendation(randomRecommendation, movie, "오늘의 추천");
+    });
+
+    document.querySelectorAll(".mood-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const mood = button.dataset.mood;
+        const candidates = movies.filter((movie) => movie.moods.includes(mood));
+        document.querySelectorAll(".mood-button").forEach((moodButton) => {
+          moodButton.setAttribute("aria-pressed", String(moodButton === button));
+        });
+        if (candidates.length === 0) return;
+        const movie = candidates[Math.floor(Math.random() * candidates.length)];
+        renderRecommendation(moodResult, movie, `${moodLabels[mood]} 추천`);
+      });
+    });
+
+    document.getElementById("review-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameInput = document.getElementById("review-name");
+      const textInput = document.getElementById("review-text");
+      const name = nameInput.value.trim();
+      const text = textInput.value.trim();
+      if (!name || !text) {
+        reviewStatus.textContent = "이름과 한줄평을 모두 입력해 주세요.";
+        return;
+      }
+      const id = globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const entry = { id, name, text, date: new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(new Date()) };
+      const nextReviews = [...reviews, entry];
+      if (!saveReviews(nextReviews)) return;
+      reviews = nextReviews;
+      renderReviews();
+      event.currentTarget.reset();
+      reviewStatus.textContent = "한줄평을 저장했어요.";
+    });
+
+    reviewList.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-review-id]");
+      if (!button) return;
+      const nextReviews = reviews.filter((review) => review.id !== button.dataset.reviewId);
+      if (!saveReviews(nextReviews)) return;
+      reviews = nextReviews;
+      renderReviews();
+      reviewStatus.textContent = "한줄평을 삭제했어요.";
+    });
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const siteNav = document.getElementById("site-nav");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = menuToggle.getAttribute("aria-expanded") !== "true";
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "메뉴 닫기" : "메뉴 열기");
+      siteNav.classList.toggle("is-open", isOpen);
+    });
+    siteNav.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "메뉴 열기");
+      siteNav.classList.remove("is-open");
+    });
+
+    renderMovies();
+    renderReviews();
+  </script>
+</body>
+</html>
